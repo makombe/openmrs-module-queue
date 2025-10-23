@@ -12,19 +12,25 @@ package org.openmrs.module.queue.web.resources;
 import javax.validation.constraints.NotNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import io.swagger.models.Model;
 import io.swagger.models.ModelImpl;
+import io.swagger.models.properties.ArrayProperty;
 import io.swagger.models.properties.RefProperty;
 import io.swagger.models.properties.StringProperty;
 import lombok.Setter;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.queue.api.QueueServicesWrapper;
+import org.openmrs.module.queue.api.search.QueueRoomSearchCriteria;
 import org.openmrs.module.queue.api.search.QueueSearchCriteria;
 import org.openmrs.module.queue.model.Queue;
+import org.openmrs.module.queue.model.QueueRoom;
 import org.openmrs.module.queue.web.resources.parser.QueueSearchCriteriaParser;
 import org.openmrs.module.webservices.rest.web.RequestContext;
 import org.openmrs.module.webservices.rest.web.RestConstants;
@@ -113,6 +119,7 @@ public class QueueResource extends DelegatingCrudResource<Queue> {
 			resourceDescription.addProperty("statusConceptSet", Representation.REF);
 			resourceDescription.addProperty("allowedPriorities", Representation.REF);
 			resourceDescription.addProperty("allowedStatuses", Representation.REF);
+			resourceDescription.addProperty("queueRooms", Representation.REF);
 			resourceDescription.addLink("full", ".?v=" + RestConstants.REPRESENTATION_FULL);
 		} else if (representation instanceof FullRepresentation) {
 			this.addSharedResourceDescriptionProperties(resourceDescription);
@@ -122,9 +129,10 @@ public class QueueResource extends DelegatingCrudResource<Queue> {
 			resourceDescription.addProperty("statusConceptSet", Representation.REF);
 			resourceDescription.addProperty("allowedPriorities", Representation.REF);
 			resourceDescription.addProperty("allowedStatuses", Representation.REF);
+			resourceDescription.addProperty("queueRooms", Representation.REF);
 			resourceDescription.addProperty("auditInfo");
 		} else if (representation instanceof CustomRepresentation) {
-			//For custom representation, must be null
+			// For custom representation, must be null
 			// - let the user decide which properties should be included in the response
 			resourceDescription = null;
 		}
@@ -171,6 +179,7 @@ public class QueueResource extends DelegatingCrudResource<Queue> {
 			        .property("priorityConceptSet", new RefProperty("#/definitions/ConceptGet"))
 			        .property("statusConceptSet", new RefProperty("#/definitions/ConceptGet"))
 			        .property("allowedPriorities", new RefProperty("#/definitions/ConceptGet"))
+			        .property("queueRooms", new ArrayProperty(new RefProperty("#/definitions/QueueRoomGetRef")))
 			        .property("allowedStatuses", new RefProperty("#/definitions/ConceptGet"));
 		}
 		if (rep instanceof FullRepresentation) {
@@ -182,6 +191,7 @@ public class QueueResource extends DelegatingCrudResource<Queue> {
 			        .property("statusConceptSet", new RefProperty("#/definitions/ConceptGet"))
 			        .property("allowedPriorities", new RefProperty("#/definitions/ConceptGet"))
 			        .property("allowedStatuses", new RefProperty("#/definitions/ConceptGet"))
+			        .property("queueRooms", new ArrayProperty(new RefProperty("#/definitions/QueueRoomGetRef")))
 			        .property("auditInfo", new StringProperty());
 		}
 		return model;
@@ -223,6 +233,23 @@ public class QueueResource extends DelegatingCrudResource<Queue> {
 	@PropertyGetter("allowedStatuses")
 	public Object getAllowedStatuses(Queue delegate) {
 		return getServices().getAllowedStatuses(delegate);
+	}
+	
+	@PropertyGetter("queueRooms")
+	public List<Map<String, String>> getQueueRooms(Queue queue) {
+		// Create criteria with queue collection
+		QueueRoomSearchCriteria criteria = new QueueRoomSearchCriteria();
+		criteria.setQueues(Collections.singletonList(queue));
+		
+		List<QueueRoom> queueRooms = getServices().getQueueRoomService().getQueueRooms(criteria);
+		
+		return queueRooms.stream().map(room -> {
+			Map<String, String> roomInfo = new HashMap<>();
+			roomInfo.put("uuid", room.getUuid());
+			roomInfo.put("name", room.getName());
+			roomInfo.put("display", room.getName());
+			return roomInfo;
+		}).collect(Collectors.toList());
 	}
 	
 	@Override

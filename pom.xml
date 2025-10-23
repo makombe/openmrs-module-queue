@@ -333,7 +333,7 @@
         <webservicesRestVersion>3.0.0-SNAPSHOT</webservicesRestVersion>
         <byteBuddyVersion>1.17.7</byteBuddyVersion>
         <mockitoInlineVersion>4.8.0</mockitoInlineVersion>
-        <openmrsPlatformVersion>2.7.4</openmrsPlatformVersion>
-        <openmrsPlatformToolsVersion>2.7.4</openmrsPlatformToolsVersion>
+        <openmrsPlatformVersion>2.6.15</openmrsPlatformVersion>
+        <openmrsPlatformToolsVersion>2.6.15</openmrsPlatformToolsVersion>
     </properties>
 </project>
