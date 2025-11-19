@@ -78,6 +78,11 @@ public class QueueEntryDaoImpl extends AbstractBaseQueueDaoImpl<QueueEntry> impl
 		} else if (searchCriteria.getIsEnded() == Boolean.FALSE) {
 			c.add(Restrictions.isNull("qe.endedAt"));
 		}
+		if (searchCriteria.getHasQueueComingFrom() == Boolean.TRUE) {
+			c.add(Restrictions.isNotNull("qe.queueComingFrom"));
+		} else if (searchCriteria.getHasQueueComingFrom() == Boolean.FALSE) {
+			c.add(Restrictions.isNull("qe.queueComingFrom"));
+		}
 		return c;
 	}
 }

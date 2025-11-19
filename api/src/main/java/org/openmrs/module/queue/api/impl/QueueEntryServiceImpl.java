@@ -215,7 +215,7 @@ public class QueueEntryServiceImpl extends BaseOpenmrsService implements QueueEn
 		QueueEntrySearchCriteria criteria = new QueueEntrySearchCriteria();
 		criteria.setHasVisit(Boolean.TRUE);
 		criteria.setQueues(Collections.singletonList(queue));
-		criteria.setLocations(Collections.singletonList(location));
+		criteria.setHasQueueComingFrom(Boolean.FALSE);
 		Date onOrAfter = Date.from(LocalDateTime.now().with(LocalTime.MIN).atZone(ZoneId.systemDefault()).toInstant());
 		criteria.setStartedOnOrAfter(onOrAfter);
 		Date onOrBefore = Date.from(LocalDateTime.now().with(LocalTime.MAX).atZone(ZoneId.systemDefault()).toInstant());
