@@ -72,4 +72,6 @@ public class QueueEntrySearchCriteria implements Serializable {
 	private Date endedOn;
 	
 	private boolean includedVoided = false;
+	
+	private Boolean hasQueueComingFrom;
 }
